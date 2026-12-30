@@ -2,13 +2,13 @@
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template/metabase-production?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=metabase-production)
 
-[Metabase](https://www.metabase.com/) is an open-source business intelligence tool. You connect your databases (Postgres, MySQL, BigQuery, Snowflake, ClickHouse, MongoDB and about twenty more), then ask questions with a point-and-click query builder or SQL, turn the answers into charts and dashboards, and share them with your team, by email or Slack, or as embeds in your own app. This template runs Metabase v0.64.3.4 from the official image with its own Postgres as the application database. The admin account is created on first boot, so the setup wizard is never left open on a public URL.
+[Metabase](https://www.metabase.com/) is an open-source business intelligence tool. You connect your databases (Postgres, MySQL, BigQuery, Snowflake, ClickHouse, MongoDB and about twenty more), then ask questions with a point-and-click query builder or SQL, turn the answers into charts and dashboards, and share them with your team, by email or Slack, or as embeds in your own app. This template runs Metabase v0.64.15 from the official image with its own Postgres as the application database. The admin account is created on first boot, so the setup wizard is never left open on a public URL.
 
 ## About Hosting Metabase
 
 The stack is two services: Metabase and Postgres.
 
-- **Upstream's image, pinned.** Metabase runs `metabase/metabase` at a fixed release (v0.64.3.4), not `latest`. A thin wrapper ([source](https://github.com/two-workspaces/metabase)) adds two scripts and changes nothing else. Upgrading means bumping the tag.
+- **Upstream's image, pinned.** Metabase runs `metabase/metabase` at a fixed release (v0.64.15), not `latest`. A thin wrapper ([source](https://github.com/two-workspaces/metabase)) adds two scripts and changes nothing else. Upgrading means bumping the tag.
 - **Admin ready on first boot.** A fresh Metabase shows a setup wizard to whoever opens it first, and on a public Railway domain that could be anyone. Here a small script waits for Metabase to start, finishes the setup with `MB_ADMIN_EMAIL` and the generated `MB_ADMIN_PASSWORD`, and turns anonymous usage tracking back off. On later boots it does nothing.
 - **Postgres as the application database.** Questions, dashboards, users and settings live in Postgres on a volume, not in the embedded H2 file Metabase uses by default (upstream warns against H2 for real use). Migrations run on every start.
 - **Encrypted connection details.** `MB_ENCRYPTION_SECRET_KEY` is generated at deploy time and encrypts the passwords of the databases you connect.
@@ -51,7 +51,7 @@ The stack is two services: Metabase and Postgres.
 
 **Back up.** Postgres holds every question, dashboard, user and setting. Also keep `MB_ENCRYPTION_SECRET_KEY`: without it Metabase can't decrypt the connection details of your databases.
 
-**Resources.** On Railway, after setup and a few queries on the Sample Database, Metabase settled at about 1.4 GB of RAM (a 1 GB Java heap plus the JVM itself) and Postgres at about 160 MB, around 1.6 GB in total. That is over the Trial plan's 1 GB per-service limit, so use the Hobby plan or above. The first boot takes about 30 seconds while Metabase sets up its database.
+**Resources.** On Railway with v0.64.15, after setup and a few queries on the Sample Database, Metabase used about 1.6 GB of RAM (a 1 GB Java heap plus the JVM itself), up to 2.1 GB with file cache, and Postgres about 200 MB. That is over the Trial plan's 1 GB per-service limit, so use the Hobby plan or above. The first boot takes about two minutes while Metabase sets up its database; later boots take a little less.
 
 ## Why Deploy Metabase on Railway?
 
